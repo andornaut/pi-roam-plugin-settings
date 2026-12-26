@@ -265,6 +265,11 @@ it("shows one empty state only after every workspace list is ready", async () =>
   on.frames.release();
   await on.screen.findByText(emptyMessage);
   assert.equal(on.screen.getAllByText(emptyMessage).length, 1);
+  assert.equal(
+    document.querySelector("[data-plugin-settings-empty]")?.textContent,
+    emptyMessage,
+  );
+  assert.notEqual(document.querySelector("[data-plugin-settings-intro]"), null);
   assert.equal(forms().length, 0);
   assert.deepEqual(on.errors, []);
 });
@@ -343,7 +348,15 @@ it("shows each Settings thing once at its home workspace and ignores kinds witho
     1,
     "the root thing is not repeated as an inherited child row",
   );
-  await on.screen.findByText("Root / Child");
+  const placeHeading = await on.screen.findByText("Root / Child");
+  assert.equal(placeHeading.tagName, "H2");
+  for (const thing of [rootSettings, childSettings]) {
+    assert.equal(
+      section(thing)?.querySelector("[data-plugin-settings-thing-name]")
+        ?.tagName,
+      "H3",
+    );
+  }
   assert.deepEqual(on.errors, []);
 });
 
@@ -371,8 +384,12 @@ it("renders matching Settings titles once and preserves distinct thing names", a
     ]),
   );
   await waitFor(() => assert.equal(forms().length, 2));
-  await on.screen.findByText("Test settings");
-  await on.screen.findByText("Test settings — Other settings");
+  const matchingTitle = await on.screen.findByText("Test settings");
+  const distinctTitle = await on.screen.findByText(
+    "Test settings — Other settings",
+  );
+  assert.equal(matchingTitle.tagName, "H3");
+  assert.equal(distinctTitle.tagName, "H3");
   assert.equal(on.screen.queryByText("Test settings — Test settings"), null);
   assert.deepEqual(on.errors, []);
 });

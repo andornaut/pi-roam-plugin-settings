@@ -1,7 +1,7 @@
 // The central Plugin settings app. It finds each Settings thing where it lives and delegates to ThingPart, the
 // same public renderer Pi Roam's own Settings face uses, so the registered form keeps its hold, access, kept-file and
 // route behavior.
-import { Stack, Text } from "@earendil-works/elanor-react";
+import { Heading, Stack } from "@earendil-works/elanor-react";
 import {
   NO_KIND,
   PI_WORKSPACE,
@@ -13,6 +13,7 @@ import {
 import {
   ErrorLine,
   NotAvailable,
+  RowNote,
   ThingPart,
   useHeldEach,
   useMessages,
@@ -64,8 +65,14 @@ export function PluginSettings() {
     );
   return (
     <Stack gap="large" data-plugin-settings="">
-      <Text>{t("intro")}</Text>
-      {empty ? <Text>{t("empty")}</Text> : null}
+      <RowNote data={{ "data-plugin-settings-intro": "" }}>
+        {t("intro")}
+      </RowNote>
+      {empty ? (
+        <RowNote data={{ "data-plugin-settings-empty": "" }}>
+          {t("empty")}
+        </RowNote>
+      ) : null}
       {places.rows.map((place) => (
         <PlaceSettings key={place.workspace} place={place} />
       ))}
@@ -102,7 +109,9 @@ function PlaceSettings({ place }: { readonly place: RolePlaceRow }) {
     place.path.map((part) => part.name).join(" / ") || place.name;
   return (
     <Stack gap="small" data-plugin-settings-place={place.workspace}>
-      <Text>{placeName}</Text>
+      <Heading level={2} size={4} data-plugin-settings-place-name="">
+        {placeName}
+      </Heading>
       {settings.map(({ row, title }) => (
         <SettingsThing
           key={row.thing}
@@ -130,7 +139,9 @@ function SettingsThing({
       data-plugin-settings-kind={row.kind}
       data-plugin-settings-thing={row.thing}
     >
-      <Text>{title === row.name ? title : `${title} — ${row.name}`}</Text>
+      <Heading level={3} size={5} data-plugin-settings-thing-name="">
+        {title === row.name ? title : `${title} — ${row.name}`}
+      </Heading>
       <ThingPart
         part="Settings"
         readOnly={row.from !== null}
