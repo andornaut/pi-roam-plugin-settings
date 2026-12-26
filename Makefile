@@ -7,7 +7,7 @@ SHELLCHECK_IMAGE := koalaman/shellcheck:v0.12.0
 export NODE_IMAGE MARKDOWN_IMAGE SHELLCHECK_IMAGE
 export CHECK_TIMEOUT_SECONDS CHECK_MEMORY CHECK_SCRATCH_SIZE CHECK_WORK_SIZE CHECK_TMP_SIZE
 
-.PHONY: check lint test build
+.PHONY: check lint test build test-production
 
-check lint test build:
+check lint test build test-production:
 	@./tests/container/check-stock $@

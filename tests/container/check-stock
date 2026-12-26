@@ -4,23 +4,42 @@ checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 # shellcheck source=tests/container/stock
 source "${checkout}/tests/container/stock"
 action=${1:-check}
-case "${action}" in check|lint|test|build) ;; *) printf 'Unknown check: %s\n' "${action}" >&2; exit 2 ;; esac
+case "${action}" in check|lint|test|build|test-production) ;; *) printf 'Unknown check: %s\n' "${action}" >&2; exit 2 ;; esac
+if [[ ${action} == test-production ]]; then
+    fixture="${checkout}/.fixture/pi-roam-pi-sync"
+    expected=8f9f6ebb97b53b6657dd6d5e1ef78da81ec5b5ef
+    if [[ ! -d ${fixture} ]]; then
+        printf 'Missing Pi sync fixture: %s\n' "${fixture}" >&2
+        exit 2
+    fi
+    if [[ $(git -C "${fixture}" rev-parse HEAD 2>/dev/null) != "${expected}" ]]; then
+        printf 'Pi sync fixture HEAD is not %s\n' "${expected}" >&2
+        exit 2
+    fi
+    if [[ -n $(git -C "${fixture}" status --porcelain 2>/dev/null) ]]; then
+        printf 'Pi sync fixture is not clean\n' >&2
+        exit 2
+    fi
+fi
 stock_begin "${checkout}"
 case "${action}" in
     check)
         STOCK_NETWORK=bridge stock_run "${NODE_IMAGE}" -- sh tests/container/checks check
         STOCK_NETWORK=bridge stock_run "${MARKDOWN_IMAGE}" -- sh tests/container/markdown
         stock_readonly "${SHELLCHECK_IMAGE}" /bin/shellcheck -x -P SCRIPTDIR \
-            tests/container/stock tests/container/check-stock tests/container/checks tests/container/markdown
+            tests/container/stock tests/container/check-stock tests/container/checks tests/container/markdown tests/container/production-checks
         ;;
     lint)
         STOCK_NETWORK=bridge stock_run "${NODE_IMAGE}" -- sh tests/container/checks lint
         STOCK_NETWORK=bridge stock_run "${MARKDOWN_IMAGE}" -- sh tests/container/markdown
         stock_readonly "${SHELLCHECK_IMAGE}" /bin/shellcheck -x -P SCRIPTDIR \
-            tests/container/stock tests/container/check-stock tests/container/checks tests/container/markdown
+            tests/container/stock tests/container/check-stock tests/container/checks tests/container/markdown tests/container/production-checks
         ;;
     test)
         STOCK_NETWORK=bridge stock_run "${NODE_IMAGE}" -- sh tests/container/checks test
+        ;;
+    test-production)
+        STOCK_NETWORK=bridge stock_run "${NODE_IMAGE}" -- sh tests/container/production-checks
         ;;
     build)
         STOCK_NETWORK=bridge stock_run "${NODE_IMAGE}" -- sh tests/container/checks build

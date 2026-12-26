@@ -82,3 +82,34 @@ jobs:
       - name: Run build
         shell: bash
         run: make build
+
+  production-integration:
+    name: Production integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Checkout Pi sync fixture
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: .fixture/pi-roam-pi-sync
+          ref: 8f9f6ebb97b53b6657dd6d5e1ef78da81ec5b5ef
+      - name: Verify fixture
+        shell: bash
+        run: |
+          test "$(git -C .fixture/pi-roam-pi-sync rev-parse HEAD)" = "8f9f6ebb97b53b6657dd6d5e1ef78da81ec5b5ef"
+          test -z "$(git -C .fixture/pi-roam-pi-sync status --porcelain)"
+      - name: Set up Docker
+        uses: docker/setup-docker-action@v5.8.0
+        with:
+          version: v29.10.2
+      - name: Build browser image
+        shell: bash
+        run: docker build -t pi-roam-plugin-settings-browser:ck-0006 -f tests/container/Dockerfile.browser .
+      - name: Run production integration
+        shell: bash
+        run: make test-production NODE_IMAGE=pi-roam-plugin-settings-browser:ck-0006

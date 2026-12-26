@@ -1,0 +1,16 @@
+FROM node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && curl -fsSL -o /tmp/chromium.deb \
+        'https://deb.debian.org/debian/pool/main/c/chromium/chromium_156.0.8078.79-1~deb13u1_amd64.deb' \
+    && printf '%s  %s\n' \
+        '9325777fb842eafa3f992209ee6f1b69bad76c3311a88efd4d7772cec22e3795' \
+        '/tmp/chromium.deb' | sha256sum -c - \
+    && apt-get install -y --no-install-recommends \
+        chromium=156.0.8078.79-1~deb13u1 \
+        chromium-common=156.0.8078.79-1~deb13u1 \
+    && rm -rf /var/lib/apt/lists/* /tmp/chromium.deb
+
+ENV CHROMIUM_BIN=/usr/bin/chromium \
+    PI_ROAM_BROWSER_TESTS=1

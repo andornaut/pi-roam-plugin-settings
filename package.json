@@ -70,6 +70,7 @@
     "check": "node node_modules/typescript-7/bin/tsc -p . && npm run lint && pi-roam plugin check .",
     "test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
     "test:page": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/page --test --test-timeout=120000 --test-force-exit \"test/*.test.tsx\"",
+    "test:production": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-concurrency=1 --test-timeout=120000 --test-force-exit \"test/production-settings.integration.ts\"",
     "prepare": "husky"
   }
 }

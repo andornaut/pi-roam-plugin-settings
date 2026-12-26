@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+: "${CHROMIUM_BIN:?CHROMIUM_BIN must name the pinned Chromium binary}"
+if [ "${PI_ROAM_BROWSER_TESTS:-}" != 1 ]; then
+    printf '%s\n' 'PI_ROAM_BROWSER_TESTS=1 is required for production integration coverage' >&2
+    exit 2
+fi
+
+npm ci --ignore-scripts --no-audit --no-fund --maxsockets=1 >&2
+npm ci --prefix .fixture/pi-roam-pi-sync --ignore-scripts --no-audit --no-fund --maxsockets=1 >&2
+npm run test:production >&2
