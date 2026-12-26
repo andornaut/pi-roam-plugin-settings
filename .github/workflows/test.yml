@@ -95,6 +95,7 @@ jobs:
       - name: Checkout Pi sync fixture
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          repository: andornaut/pi-roam-pi-sync
           persist-credentials: false
           path: .fixture/pi-roam-pi-sync
           ref: 8f9f6ebb97b53b6657dd6d5e1ef78da81ec5b5ef
@@ -109,7 +110,7 @@ jobs:
           version: v29.10.2
       - name: Build browser image
         shell: bash
-        run: docker build -t pi-roam-plugin-settings-browser:ck-0006 -f tests/container/Dockerfile.browser .
+        run: docker build -t pi-roam-plugin-settings-browser:production -f tests/container/Dockerfile.browser .
       - name: Run production integration
         shell: bash
-        run: make test-production NODE_IMAGE=pi-roam-plugin-settings-browser:ck-0006
+        run: make test-production NODE_IMAGE=pi-roam-plugin-settings-browser:production

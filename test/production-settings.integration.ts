@@ -59,7 +59,8 @@ import { PluginSettingsApp } from "../plugin.ts";
 const execFileAsync = promisify(execFile);
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const FIXTURE_ROOT =
-  process.env.CK0006_FIXTURE_ROOT ?? join(ROOT, ".fixture", "pi-roam-pi-sync");
+  process.env.PLUGIN_SETTINGS_FIXTURE_ROOT ??
+  join(ROOT, ".fixture", "pi-roam-pi-sync");
 const FIXTURE_SHA = "8f9f6ebb97b53b6657dd6d5e1ef78da81ec5b5ef";
 const PI_SYNC_KIND = "andornaut.pi-sync.settings" as KindName;
 const BROKEN_KIND = "test.ck0006-broken.settings";
@@ -501,10 +502,8 @@ it("discovers home and child Settings once with an independent control", async (
       'document.querySelector("[data-compaction-settings]") !== null',
     );
     assert.equal(
-      await page.browser.evaluate(
-        'document.querySelector("[data-pi-sync-settings]") !== null',
-      ),
-      true,
+      await count(page, thingSelector(seen.rootThing!)),
+      1,
       "Pi Sync Settings registration is missing",
     );
     await page.browser.wait(
@@ -680,7 +679,7 @@ it("renders viewer read-only forms, omits inaccessible places, and removes revok
   });
   try {
     await page.browser.wait(
-      'document.querySelector("[data-pi-sync-settings]") !== null',
+      'document.querySelectorAll("[data-pi-sync-settings]").length === 2',
     );
     assert.equal(await count(page, "input[data-agent-dir]"), 0);
     assert.equal(await count(page, placeSelector(seen.privateChild!)), 0);
@@ -749,6 +748,9 @@ it("shows a real failed Settings hold without failing the whole list", async () 
     assert.match(
       await page.browser.text(`${section} [data-error-line]`),
       /ck-0006 broken Settings hold/,
+    );
+    await page.browser.wait(
+      'document.querySelectorAll("[data-pi-sync-settings]").length === 1',
     );
     assert.equal(await count(page, "[data-pi-sync-settings]"), 1);
   } finally {
